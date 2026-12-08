@@ -1,1 +1,1 @@
-should be a pdf image
+# should be a pdf image

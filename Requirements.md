@@ -24,7 +24,7 @@ Success for this engagement entails a complete redesign of our data model. We re
 | PostgreSQL | DML Reporting - Three-Table Join: In 04_reports.sql, write a DML SELECT query that uses an INNER JOIN across Users, Plans, and Invoices. Retrieve the User's name, the Plan's name, and the Invoice amount. Use a table alias for each table (e.g., U, P, I) to keep the query readable. |
 | PostgreSQL | DML Reporting - Orphaned Records: In 04_reports.sql, write a SELECT query using a LEFT JOIN between Users and Invoices to find inactive users (users who have never been invoiced). The query must return users where the Invoice ID is NULL. |
 | PostgreSQL | DML Reporting - Aggregation: In 04_reports.sql, calculate total revenue per plan. Use GROUP BY on the Plan name and the SUM() function on the invoice amount. Use a HAVING clause to only show plans that have generated more than $1,000 in total revenue. |
-| PostgreSQL | DML Reporting - Top Customers: In 04_reports.sql, identify the top 5 highest-paying users. Use ORDER BY on the total invoice amount in DESC order, and apply LIMIT 5 to restrict the result set. Do not implement complex keyset pagination logic; a standard LIMIT is required for this phase.
+| PostgreSQL | DML Reporting - Top Customers: In 04_reports.sql, identify the top 5 highest-paying users. Use ORDER BY on the total invoice amount in DESC order, and apply LIMIT 5 to restrict the result set. Do not implement complex keyset pagination logic; a standard LIMIT is required for this phase. |
 | PostgreSQL | DML Reporting - Data Cleanup: In 04_reports.sql, write one UPDATE statement to correct a spelling error in a plan name, and one DELETE statement to remove an invalid test invoice. Both statements MUST include a strict WHERE condition (WHERE clause) matching a specific ID to prevent accidental data loss. Do not use the truncate command, as we need targeted removals. |
 
 ## Acceptance Criteria
@@ -41,7 +41,7 @@ Success for this engagement entails a complete redesign of our data model. We re
 - 03_schema_ddl.sql
 - 04_reports.sql
 
-## Expected Submission Tree:
+## Expected Submission Tree
 
 ```text
 deliverables/
