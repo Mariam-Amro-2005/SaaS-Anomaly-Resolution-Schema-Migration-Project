@@ -51,10 +51,10 @@ Entity relationships affect how tables are structured and linked. The following 
 
 | Step | Action | Result |
 | --- | --- | --- |
-| **1. First Normal Form (1NF)** | Confirm that every column holds a single atomic value, with no repeating groups or multi-valued fields. | The legacy table is in 1NF and is the starting point for decomposition. |
+| **1. Verify First Normal Form (1NF)** | Confirm that every column holds a single atomic value, with no repeating groups or multi-valued fields. | The legacy table is in 1NF and is the starting point for decomposition. |
 | **2. Identify entities** | Group columns by the real-world object they describe: `user_name`, `user_email` (user); `plan_name`, `plan_price` (plan); `invoice_id`, `invoice_date`, `invoice_amount` (invoice). | Three entities: `Users`, `Plans`, `Invoices`. |
 | **3. Create a table per entity** | Give each table a serial surrogate primary key: `user_id`, `plan_id`, `invoice_id`. | Stable, non-null identifiers that are independent of business data. |
-| **4. Assign attributes** | Place each legacy column in exactly one table. `Plans`: `plan_name`, `plan_price`. `Users`: `user_name`, `user_email`. `Invoices`: `invoice_date`, `invoice_amount`, and `invoice_name` (the legacy text ID, e.g. `INV-1003`, kept for traceability). | Each fact is stored once, so a plan price change touches one row instead of every subscription row. |
+| **4. Assign attributes** | Place each legacy column in exactly one table. `Plans`: `plan_name`, `plan_price`. `Users`: `user_name`, `user_email`. `Invoices`: `invoice_date`, `invoice_amount`, and `invoice_code` (the legacy text ID, e.g. `INV-1003`, kept for traceability). | Each fact is stored once, so a plan price change touches one row instead of every subscription row. |
 | **5. Add foreign keys** | `Users.plan_id` references `Plans.plan_id`; `Invoices.user_id` references `Users.user_id`. | Legacy relationships are preserved, and users and plans can now exist without an invoice. |
 | **6. Verify Second Normal Form (2NF)** | Check each new table for partial dependencies. These can only occur when a primary key is composite. Every new table uses a single-column serial primary key, so no attribute can depend on only part of a key. | **All three tables are in 2NF.** |
 | **7. Verify Third Normal Form (3NF)** | Check each new table for transitive dependencies, where a non-key attribute depends on another non-key attribute. `Users` holds only `plan_id`, so plan name and price cannot be determined by anything inside `Users`. Likewise, `Invoices` holds only `user_id`, so no user or plan details are repeated there. | **All three tables are in 3NF.** |
@@ -66,7 +66,7 @@ Entity relationships affect how tables are structured and linked. The following 
 | --- | --- | --- |
 | `Plans` | `plan_id` determines `plan_name` and `plan_price`. `plan_name` determines `plan_id` and `plan_price`. | Yes: `plan_id` is the primary key and `plan_name` is enforced as `UNIQUE`. |
 | `Users` | `user_id` determines `user_name`, `user_email`, and `plan_id`. `user_email` determines `user_id`, `user_name`, and `plan_id`. | Yes: `user_id` is the primary key and `user_email` is enforced as `UNIQUE`. |
-| `Invoices` | `invoice_id` determines `invoice_name`, `invoice_date`, `invoice_amount`, and `user_id`. `invoice_name` determines `invoice_id`, `invoice_date`, `invoice_amount`, and `user_id`. | Yes: `invoice_id` is the primary key and `invoice_name` is enforced as `UNIQUE`. |
+| `Invoices` | `invoice_id` determines `invoice_code`, `invoice_date`, `invoice_amount`, and `user_id`. `invoice_code` determines `invoice_id`, `invoice_date`, `invoice_amount`, and `user_id`. | Yes: `invoice_id` is the primary key and `invoice_code` is enforced as `UNIQUE`. |
 
 The `UNIQUE` constraints are what make the alternate keys real. If the business treats `plan_name` or `user_email` as an identifier but the database does not enforce uniqueness, the corresponding dependency would have a non-key determinant, which violates BCNF.
 
@@ -91,12 +91,12 @@ Holds user information only.
 
 ### 4.3 Invoices
 
-Holds invoice information only. Legacy text invoice IDs (e.g. `INV-1003`) are stored in `invoice_name` to avoid data loss and preserve traceability. `invoice_id` is the true primary key.
+Holds invoice information only. Legacy text invoice IDs (e.g. `INV-1003`) are stored in `invoice_code` to avoid data loss and preserve traceability. `invoice_id` is the true primary key.
 
 `invoice_amount` is a snapshot taken at the time of invoicing. It is intentionally independent of `plan_price`, so no relationship between the two is modeled. This keeps invoices as historical financial records that are unaffected by later price changes and allows for adjustments such as discounts.
 
 - `invoice_id`: primary key; serial integer
-- `invoice_name`: `NOT NULL`, `UNIQUE`; legacy text identifier
+- `invoice_code`: `UNIQUE`; legacy text identifier
 - `invoice_date`: `NOT NULL`
 - `invoice_amount`: `NOT NULL`
 - `user_id`: foreign key to `Users.user_id`
