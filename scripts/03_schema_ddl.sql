@@ -40,3 +40,4 @@ ALTER TABLE Users
     DROP COLUMN IF EXISTS legacy_notes;
 
 COMMIT;
+
